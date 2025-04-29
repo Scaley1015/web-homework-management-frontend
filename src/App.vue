@@ -26,16 +26,26 @@ import TopNavbar from './components/TopNavbar.vue'
 </script>
 
 <style scoped>
+*{
+  max-height: 100%;
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
 .app-container {
   display: flex;
-  height: 100vh;
+  height: 97.1vh;
   overflow: hidden;
   background: #f5f7fa;
 }
 
 .sidebar {
   width: 220px;
-  min-height: 100vh;
+  min-height: 100%;
   position: fixed;
   left: 0;
   top: 0;
@@ -50,8 +60,8 @@ import TopNavbar from './components/TopNavbar.vue'
   flex: 1;
   margin-left: 220px;
   flex-direction: column;
-  overflow: hidden;
-  min-height: 100vh;
+  overflow: hidden !important;
+  min-height: 100%;
   min-width: 0;
 }
 
@@ -72,6 +82,6 @@ import TopNavbar from './components/TopNavbar.vue'
   margin-top: 56px;
   flex: 1;
   padding: 20px;
-  overflow-y: auto;
+  overflow: auto;
 }
 </style>
