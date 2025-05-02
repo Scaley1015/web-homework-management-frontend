@@ -1,0 +1,269 @@
+<template>
+  <div class="staff-form">
+    <el-form 
+      ref="staffFormRef" 
+      :model="staffFormData" 
+      :rules="rules"
+      label-width="auto"
+      style="max-width: 800px"
+    >
+      <el-form-item label="用户名" prop="username" label-position="right">
+        <el-input 
+          v-model="staffFormData.username"
+          placeholder="用户名"
+          style="display: block;"
+        />
+      </el-form-item>
+      <el-form-item label="员工姓名" prop="name" label-position="right">
+        <el-input 
+          v-model="staffFormData.name"
+          placeholder="员工姓名"
+          style="display: block;"
+        />
+      </el-form-item>
+      <el-form-item label="员工姓别" prop="gender" label-position="right">
+        <el-select
+          v-model="staffFormData.gender"
+          placeholder="选择性别"
+          style="display: block;"
+        >
+          <el-option
+            v-for="item in genderOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="员工头像" prop="avatar" label-position="right">
+        <el-upload
+          class="avatar-uploader"
+          action="#"
+          :show-file-list="false"
+          :auto-upload="false"
+          :on-change="handleAvatarChange"
+          :before-upload="beforeAvatarUpload"
+          accept=".jpg,.jpeg,.png"
+          style="height: 90px; width: 90px;"
+        >
+          <img v-if="staffFormData.avatar" :src="staffFormData.avatar" class="avatar">
+          <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
+        </el-upload>
+        <div class="upload-tips">
+          <p>支持格式: PNG/JPG/JPEG</p>
+          <p>大小限制: ≤2MB</p>
+          <p>建议尺寸: 200×200 或 300×300</p>
+        </div>
+      </el-form-item>
+      <el-form-item label="员工职位" prop="profession" label-position="right">
+        <el-select
+          v-model="staffFormData.profession"
+          placeholder="选择职位"
+          style="display: block;"
+        >
+          <el-option
+            v-for="item in professionOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="入职时间" prop="date" label-position="right">
+        <el-date-picker
+          v-model="staffFormData.date"
+          type="date"
+          placeholder="请选择入职日期"
+          style="display: block;"
+        />
+      </el-form-item>
+      <el-form-item label="员工部门" prop="depart" label-position="right">
+        <el-select
+          v-model="staffFormData.depart"
+          placeholder="选择部门"
+          style="display: block;"
+        >
+          <el-option
+            v-for="item in departOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+    </el-form>
+  </div>
+</template>
+  
+<script setup>
+import { ref, reactive, defineExpose, defineProps} from 'vue'
+import { Plus } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+
+const props = defineProps({
+  initialData: Object
+})
+
+// 如果有初始数据，填充表单
+if (props.initialData) {
+  Object.assign(staffFormData, props.initialData)
+}
+
+const beforeAvatarUpload = (file) => {
+  const isImage = ['image/jpg', 'image/jpeg', 'image/png'].includes(file.type)
+  const isLt2M = file.size / 1024 / 1024 < 2
+
+  if (!isImage) {
+    ElMessage.error('只能上传 JPG/JPEG/PNG 格式的图片!')
+    return false
+  }
+  if (!isLt2M) {
+    ElMessage.error('图片大小不能超过 2MB!')
+    return false
+  }
+  return true
+}
+
+const handleAvatarChange = (file) => {
+  const isImage = ['image/jpeg', 'image/png'].includes(file.raw.type)
+  const isLt2M = file.raw.size / 1024 / 1024 < 2
+
+  if (!isImage) {
+    ElMessage.error('只能上传 JPG/JPEG/PNG 格式的图片!')
+    return false
+  }
+  if (!isLt2M) {
+    ElMessage.error('图片大小不能超过 2MB!')
+    return false
+  }
+}
+
+// 然后定义数据和规则
+const staffFormRef = ref(null)
+const staffFormData = reactive({
+  id: '',
+  username: '',
+  password: '123456',
+  avatar: '',
+  name: '',
+  gender: '',
+  profession: '',
+  date: '',
+  depart: '',
+  time: '',
+})
+
+const genderOptions = ref([
+  {
+    label: '男',
+    value: 'male'
+  },
+  {
+    label: '女',
+    value: 'female'
+  }
+])
+
+const professionOptions = ref([
+  {
+    label: '班主任',
+    value: 'head-teacher',
+  },
+  {
+    label: '讲师',
+    value: 'lecturer',
+  },
+  {
+    label: '学工主管',
+    value: 'student-supervisor',
+  },
+  {
+    label: '教研主管',
+    value: 'teaching-research-supervisor',
+  }
+])
+
+const departOptions = ref([
+{
+    label: '班主任',
+    value: 'head-teacher',
+  },
+  {
+    label: '讲师',
+    value: 'lecturer',
+  },
+  {
+    label: '学工主管',
+    value: 'student-supervisor',
+  },
+  {
+    label: '教研主管',
+    value: 'teaching-research-supervisor',
+  }
+])
+
+const rules = {
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+  name: [{ required: true, message: '请输入员工姓名', trigger: 'blur' }],
+  gender: [{ required: true, message: '请选择性别', trigger: 'blur' }],
+  avatar: [{ trigger: 'change' }],
+  profession: [{ message: '请选择员工职位', trigger: 'blur' }],
+  date: [{ message: '请选择入职日期', trigger: 'blur' }],
+  depart: [{ message: '请选择员工部门', trigger: 'blur' }],
+}
+
+defineExpose({
+  validate: () => staffFormRef.value.validate(),
+  getStaffFormData: () => {
+    const mStaffFormData = new FormData()
+    Object.keys(staffFormData).forEach(key => {
+      if (staffFormData[key] !== null) {
+        mStaffFormData.append(key, staffFormData[key])
+      }
+    })
+    return mStaffFormData
+  },
+  resetStaffForm: () => staffFormRef.value.resetFields()
+})
+</script>
+  
+<style scoped>
+.staff-form {
+  margin: 20px;
+}
+
+.avatar-uploader {
+  border: 1px dashed var(--el-border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  width: 150px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+  
+.avatar-uploader:hover {
+  border-color: var(--el-color-primary);
+}
+
+.avatar-uploader-icon {
+  font-size: 28px;
+  color: #8c939d;
+}
+  
+.avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload-tips {
+  margin: 10px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+  </style>
