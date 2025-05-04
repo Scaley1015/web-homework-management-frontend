@@ -2,6 +2,7 @@
   <div class="table-container">
     <!--  操作工具栏  -->
     <div class="table-tools">
+      <el-button type="primary" :icon="Search" @click="handleSearchTable">查询员工</el-button>
       <el-button type="primary" :icon="Plus" @click="handleCreateStaff">新增员工</el-button>
       <el-button type="danger" :disabled="selectedRows.length === 0" :icon="Minus" @click="handleDeleteStaffs">批量删除 ({{ selectedRows.length }})</el-button>
     </div>
@@ -26,13 +27,21 @@
       </template>
       </el-table-column>
       <el-table-column prop="name" label="姓名" width="100" header-align="center" align="center"/>
-      <el-table-column prop="gender" label="性别" width="60" header-align="center" align="center"/>
-      <el-table-column prop="profession" label="职位" width="100" header-align="center" align="center"/>
+      <el-table-column prop="gender" label="性别" width="60" header-align="center" align="center">
+        <template #default="{ row }">
+          {{ genderMap[row.gender] || row.gender }}
+        </template>
+      </el-table-column>
+      <el-table-column prop="profession" label="职位" width="100" header-align="center" align="center">
+        <template #default="{ row }">
+          {{ professionMap[row.profession] || row.profession }}
+        </template>
+      </el-table-column>
       <el-table-column prop="date" label="入职日期" width="100" header-align="center" align="center"/>
       <el-table-column prop="time" label="最后操作时间" width="200" header-align="center" align="center"/>
       <el-table-column fixed="right" label="操作" min-width="150" header-align="center" align="center">
         <template #default="scope">
-          <el-button type="primary" size="small" plain @click="handleChangeStaff(scope.row.id)">编辑</el-button>
+          <el-button type="primary" size="small" plain @click="handleChangeStaff(scope.row)">编辑</el-button>
           <el-button color="#f00" type="primary" size="small" plain @click="handleDeleteStaff(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>
@@ -53,13 +62,16 @@
     
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ref, reactive, h } from 'vue'
+import { defineComponent, ref, h } from 'vue'
 import defaultAvatar from '@/assets/logo.png'
-import StaffForm from '@/components/StaffForm.vue'
-import staffApi from '@/api/staff.js';
+import StaffForm from '@/components/staff/StaffForm.vue'
+import StaffSearchForm from '@/components/staff/StaffSearchForm.vue'
+import staffApi from '@/api/staff.js'
+import { genderMap, professionMap } from '@/utils/dictionary'
 import {
   Plus,
-  Minus
+  Minus,
+  Search
 } from '@element-plus/icons-vue'
 
 const currentPage = ref(1)
@@ -68,61 +80,152 @@ const multipleTableRef = ref()
 const selectedRows = ref([])
 const staffData = ref([])
 const loading = ref(false)
-const staffFormDataRef = ref(null)
 
-// 示例staff数据
-const staff = reactive({
-  id: '',
-  username: '',
-  password: '123456',
-  avatar: '',
-  name: '',
-  gender: '',
-  profession: '',
-  date: '',
-  depart: '',
-  time: '',
-})
+// 按照formData来查询表格
+const searchStaffData = async (formData) => {
+  try {
+    const originalStaffArray = await loadStaffData();
   
-const handleChangeStaff = () => {
+    const filteredStaff = originalStaffArray.filter(staff => {
+      const nameMatch = formData.name ? staff.name.toLowerCase().includes(formData.name.toLowerCase()) : true;
+      const genderMatch = formData.gender ? staff.gender === formData.gender : true;
+      let dateMatch = true;
+      if (formData.begin || formData.end) {
+        const joinDate = new Date(staff.date);
+        const beginDate = formData.begin ? new Date(formData.begin) : null;
+        const endDate = formData.end ? new Date(formData.end) : null;
+      
+        if (beginDate && joinDate < beginDate) {
+          dateMatch = false;
+        }
+        if (endDate && joinDate > endDate) {
+          dateMatch = false;
+        }
+      }
+      return nameMatch && genderMatch && dateMatch;
+    });
+    staffData.value = filteredStaff;
+    console.log('筛选成功，结果:', staffData.value);
+  } 
+  catch (error) {
+    console.error('筛选失败:', error);
+    ElMessage.error('筛选失败');
+  }
+}
+
+// 查询员工
+const handleSearchTable = () => {
+  const staffSearchFormDataRef = ref(null);
+  
+  const FormComponent = defineComponent({
+    setup() {
+      return () => h(StaffSearchForm, {
+        ref: staffSearchFormDataRef,
+      });
+    }
+  });
+
   ElMessageBox({
-    title: '编辑员工',
-    message: h(StaffForm, {
-      ref: staffFormDataRef,
-      initialData: staff // 传递初始数据
-    }),
+    title: '查询员工',
+    message: h(FormComponent),
+    showCancelButton: true,
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     // 关闭前验证
     beforeClose: async (action, instance, done) => {
-      instance.confirmButtonLoading = true
       if (action === 'confirm') {
+        instance.confirmButtonLoading = true
         try {
-          // 验证表单
-          await staffFormDataRef.value.validate()
-          // const formData = staffFormDataRef.value.getStaffFormData()
+          // 添加null检查
+          if (!staffSearchFormDataRef.value) {
+            throw new Error('表单未初始化')
+          }
+
+          await staffSearchFormDataRef.value.validate()
+          const formData = staffSearchFormDataRef.value.getStaffSearchFormData()
           
-          // 这里调用API提交表单
-          // await staffApi.createStaff(formData)
-          
-          ElMessage.success('编辑员工成功')
+          console.log('查询:', formData)
+          searchStaffData(formData)
+
+          ElMessage.success('查询员工成功')
           done()
         } 
         catch (error) {
-          // 验证失败或API错误
           if (error?.errors) {
-            // 表单验证错误
-            return
+            ElMessage.error(error.message)
           }
-          ElMessage.error(error.message)
+          return
         }
         finally {
           instance.confirmButtonLoading = false
-          staffFormDataRef.value?.resetForm()
         }
       } 
       else {
-        done() // 直接关闭
+        done()
+      }
+    }
+  })
+  .then(() => {
+    console.log('查询成功')
+  })
+  .catch(() => {
+    ElMessage({
+      type: 'info',
+      message: '已取消查询操作'
+    })
+  })
+  console.log('查询')
+}
+
+// 处理更新员工操作
+const handleChangeStaff = (rowData) => {
+  const staffFormDataRef = ref(null);
+  
+  const FormComponent = defineComponent({
+    setup() {
+      return () => h(StaffForm, {
+        ref: staffFormDataRef,
+        initialData: rowData
+      });
+    }
+  });
+
+  ElMessageBox({
+    title: '编辑员工',
+    message: h(FormComponent),
+    showCancelButton: true,
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    // 关闭前验证
+    beforeClose: async (action, instance, done) => {
+      if (action === 'confirm') {
+        instance.confirmButtonLoading = true
+        try {
+          // 添加null检查
+          if (!staffFormDataRef.value) {
+            throw new Error('表单未初始化')
+          }
+
+          await staffFormDataRef.value.validate()
+          const formData = staffFormDataRef.value.getStaffFormData()
+          await staffApi.updateStaff(rowData.id, formData)
+
+          ElMessage.success('编辑员工信息成功')
+          loadStaffData()
+          done()
+        } 
+        catch (error) {
+          if (error?.errors) {
+            ElMessage.error(error.message)
+          }
+          return
+        }
+        finally {
+          instance.confirmButtonLoading = false
+        }
+      } 
+      else {
+        done()
       }
     }
   })
@@ -209,38 +312,53 @@ const handleDeleteStaffs = () => {
 
 // 处理新增员工操作
 const handleCreateStaff = () => {
+  const staffFormDataRef = ref(null);
+  
+  const FormComponent = defineComponent({
+    setup() {
+      return () => h(StaffForm, {
+        ref: staffFormDataRef
+      });
+    }
+  });
+
   ElMessageBox({
     title: '新增员工',
-    message: h(StaffForm, {
-      ref: staffFormDataRef
-    }),
+    message: h(FormComponent),
+    showCancelButton: true,
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     // 关闭前验证
     beforeClose: async (action, instance, done) => {
       if (action === 'confirm') {
+        instance.confirmButtonLoading = true
         try {
-          // 验证表单
+          // 添加null检查
+          if (!staffFormDataRef.value) {
+            throw new Error('表单未初始化')
+          }
+
           await staffFormDataRef.value.validate()
           const formData = staffFormDataRef.value.getStaffFormData()
-          
-          // 这里调用API提交表单
+          console.log(`xinzeng${formData}`)
           await staffApi.createStaff(formData)
-          
+
           ElMessage.success('新增员工成功')
+          loadStaffData()
           done()
         } 
         catch (error) {
-          // 验证失败或API错误
           if (error?.errors) {
-            // 表单验证错误
-            return
+            ElMessage.error(error.message)
           }
-          ElMessage.error(error.message)
+          return
+        }
+        finally {
+          instance.confirmButtonLoading = false
         }
       } 
       else {
-        done() // 直接关闭
+        done()
       }
     }
   })
@@ -263,7 +381,13 @@ const loadStaffData = async () => {
     loading.value = true
     
     const response = await staffApi.getAllStaff()
-    staffData.value = response.data || response
+
+    // 对数据进行时间倒序排序
+    staffData.value = (response.data || response).sort((a, b) => {
+      return new Date(b.time) - new Date(a.time)
+    })
+
+    return staffData.value
   }
   catch (error) {
     ElMessage.error('获取员工数据失败: ' + (error.response?.data?.message || error.message))

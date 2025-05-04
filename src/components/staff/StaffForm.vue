@@ -69,11 +69,13 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="入职时间" prop="date" label-position="right">
+      <el-form-item label="入职日期" prop="date" label-position="right">
         <el-date-picker
           v-model="staffFormData.date"
           type="date"
           placeholder="请选择入职日期"
+          format="YYYY/MM/DD"
+          value-format="YYYY-MM-DD"
           style="display: block;"
         />
       </el-form-item>
@@ -96,18 +98,16 @@
 </template>
   
 <script setup>
-import { ref, reactive, defineExpose, defineProps} from 'vue'
+import { ref, reactive, defineExpose, defineProps, nextTick} from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 
 const props = defineProps({
-  initialData: Object
+  initialData: {
+    type: Object,
+    default: () => ({})
+  }
 })
-
-// 如果有初始数据，填充表单
-if (props.initialData) {
-  Object.assign(staffFormData, props.initialData)
-}
 
 const beforeAvatarUpload = (file) => {
   const isImage = ['image/jpg', 'image/jpeg', 'image/png'].includes(file.type)
@@ -140,18 +140,21 @@ const handleAvatarChange = (file) => {
 
 // 然后定义数据和规则
 const staffFormRef = ref(null)
-const staffFormData = reactive({
-  id: '',
-  username: '',
-  password: '123456',
-  avatar: '',
-  name: '',
-  gender: '',
-  profession: '',
-  date: '',
-  depart: '',
-  time: '',
-})
+const staffFormData = reactive({})
+
+const initFormData = () => {
+  Object.assign(staffFormData, {
+    id: null,
+    username: '',
+    password: '123456',
+    avatar: null,
+    name: '',
+    gender: '',
+    profession: null,
+    date: null,
+    depart: null,
+  })
+}
 
 const genderOptions = ref([
   {
@@ -167,7 +170,7 @@ const genderOptions = ref([
 const professionOptions = ref([
   {
     label: '班主任',
-    value: 'head-teacher',
+    value: 'head_teacher',
   },
   {
     label: '讲师',
@@ -175,45 +178,53 @@ const professionOptions = ref([
   },
   {
     label: '学工主管',
-    value: 'student-supervisor',
+    value: 'student_supervisor',
   },
   {
     label: '教研主管',
-    value: 'teaching-research-supervisor',
+    value: 'teaching_research_supervisor',
   }
 ])
 
 const departOptions = ref([
 {
     label: '班主任',
-    value: 'head-teacher',
-  },
-  {
-    label: '讲师',
-    value: 'lecturer',
-  },
-  {
-    label: '学工主管',
-    value: 'student-supervisor',
-  },
-  {
-    label: '教研主管',
-    value: 'teaching-research-supervisor',
+    value: 'head_teacher',
   }
 ])
 
-const rules = {
-  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-  name: [{ required: true, message: '请输入员工姓名', trigger: 'blur' }],
+// const usernameValidator= (rule, value, callback) => {
+  
+// }
+
+const rules = reactive({
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { min: 2, max: 20, message: '用户名长度需在2-20', trigger: 'change'},
+    { pattern: /^[a-zA-Z0-9]+$/, message: '只能输入字母和数字', trigger: 'change' },
+    // { validator: usernameValidator, message: '当前用户名已存在，请重新输入', trigger: 'blur'},
+  ],
+  name: [
+    { required: true, message: '请输入员工姓名', trigger: 'blur' },
+    { min: 2, max: 10, message: '姓名长度需在2-10', trigger: 'change'},
+    { pattern: /^[\u4e00-\u9fa5]+$/,  message: '只能输入汉字', trigger: 'change' },
+  ],
   gender: [{ required: true, message: '请选择性别', trigger: 'blur' }],
-  avatar: [{ trigger: 'change' }],
-  profession: [{ message: '请选择员工职位', trigger: 'blur' }],
-  date: [{ message: '请选择入职日期', trigger: 'blur' }],
-  depart: [{ message: '请选择员工部门', trigger: 'blur' }],
-}
+  avatar: [
+    { required: false, trigger: 'change' }
+  ],
+  date: [{ type: 'date', trigger: 'change' }]
+})
+
+nextTick(() => {
+  initFormData()
+  if (props.initialData) {
+    Object.assign(staffFormData, props.initialData)
+  }
+})
 
 defineExpose({
-  validate: () => staffFormRef.value.validate(),
+  validate: () => staffFormRef.value?.validate(),
   getStaffFormData: () => {
     const mStaffFormData = new FormData()
     Object.keys(staffFormData).forEach(key => {
@@ -223,7 +234,7 @@ defineExpose({
     })
     return mStaffFormData
   },
-  resetStaffForm: () => staffFormRef.value.resetFields()
+  resetStaffForm: () => staffFormRef.value?.resetFields()
 })
 </script>
   

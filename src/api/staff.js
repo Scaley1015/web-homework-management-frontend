@@ -10,13 +10,19 @@ export default {
   },
   
   async createStaff(formData) {
-    const response = await axios.post(API_URL, formData, {
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json'
-      }
-    });
-    return response.data;
+    console.log('发送的数据:', formData) // 添加这行
+    try {
+      const response = await axios.post(API_URL, formData, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+      return response.data
+    } 
+    catch (error) {
+      console.error('请求详情:', error.config) // 添加详细错误日志
+      throw new Error(error.response?.data?.message || '创建员工失败')
+    }
   },
   
   async updateStaff(id, formData) {
