@@ -39,7 +39,7 @@ const loading = ref(false)
 
 // 处理更新部门操作
 const handleChangeDepart = (rowData) => {
-  ElMessageBox.prompt('请输入编辑部门名称', '编辑部门', {
+  ElMessageBox.prompt('请输入部门名称', '编辑部门', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     inputPattern: /^.{2,10}$/,

@@ -9,21 +9,21 @@
       <el-form-item label="学员姓名" prop="name" label-position="right">
         <el-input 
           v-model="studentSearchFormData.name"
-          placeholder="学员姓名"
+          placeholder="请输入学员姓名"
           style="display: block;"
         />
       </el-form-item>
       <el-form-item label="学员学号" prop="studentId" label-position="right">
         <el-input 
           v-model="studentSearchFormData.studentId"
-          placeholder="学员学号"
+          placeholder="请输入学员学号"
           style="display: block;"
         />
       </el-form-item>
       <el-form-item label="最高学历" prop="level" label-position="right">
         <el-select
           v-model="studentSearchFormData.level"
-          placeholder="选择最高学历"
+          placeholder="请选择最高学历"
           style="display: block;"
         >
           <el-option
@@ -37,7 +37,7 @@
       <el-form-item label="所属班级" prop="className" label-position="right">
         <el-select
           v-model="studentSearchFormData.className"
-          placeholder="选择所属班级"
+          placeholder="请选择所属班级"
           style="display: block;"
         >
           <el-option

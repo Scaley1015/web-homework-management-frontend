@@ -10,21 +10,21 @@
       <el-form-item label="学员姓名" prop="name" label-position="right">
         <el-input 
           v-model="studentFormData.name"
-          placeholder="学员姓名"
+          placeholder="请输入学员姓名"
           style="display: block;"
         />
       </el-form-item>
       <el-form-item label="学员学号" prop="studentId" label-position="right">
         <el-input 
           v-model="studentFormData.studentId"
-          placeholder="学员学号"
+          placeholder="请输入学员学号"
           style="display: block;"
         />
       </el-form-item>
       <el-form-item label="学员姓别" prop="gender" label-position="right">
         <el-select
           v-model="studentFormData.gender"
-          placeholder="选择性别"
+          placeholder="请选择性别"
           style="display: block;"
         >
           <el-option
@@ -38,14 +38,14 @@
       <el-form-item label="手机号码" prop="phoneNumber" label-position="right">
         <el-input 
           v-model="studentFormData.phoneNumber"
-          placeholder="手机号码"
+          placeholder="请输入手机号码"
           style="display: block;"
         />
       </el-form-item>
       <el-form-item label="最高学历" prop="level" label-position="right">
         <el-select
           v-model="studentFormData.level"
-          placeholder="选择最高学历"
+          placeholder="请选择最高学历"
           style="display: block;"
         >
           <el-option
@@ -59,7 +59,7 @@
       <el-form-item label="所属班级" prop="className" label-position="right">
         <el-select
           v-model="studentFormData.className"
-          placeholder="选择所属班级"
+          placeholder="请选择所属班级"
           style="display: block;"
         >
           <el-option
@@ -151,6 +151,10 @@ const classNameOptions = ref([
   
 // }
 
+// const phoneNumberValidator= (rule, value, callback) => {
+  
+// }
+
 const rules = reactive({
   name: [
     { required: true, message: '请输入学员姓名', trigger: 'blur' },
@@ -163,11 +167,12 @@ const rules = reactive({
     { pattern: /^[a-zA-Z0-9]+$/,  message: '只能输入字母和数字', trigger: 'change' },
     // { validator: studentIdValidator, message: '当前学号已存在，请重新输入', trigger: 'blur'},
   ],
-  gender: [{ required: true, message: '请选择性别', trigger: 'blur' }],
+  gender: [{ required: true, message: '请选择性别', trigger: 'change' }],
   phoneNumber: [
     { required: true, message: '请输入手机号码', trigger: 'blur' },
     { min: 11, max: 11, message: '手机号码非法', trigger: 'change'},
     { pattern: /^\d*$/,  message: '手机号码非法', trigger: 'change' },
+    // { validator: phoneNumberValidator, message: '当前手机号码已存在，请重新输入', trigger: 'blur'},
   ],
   className: [
     { required: true, message: '请选择所属班级', trigger: 'change' }

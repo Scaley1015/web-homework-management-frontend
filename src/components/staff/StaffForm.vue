@@ -10,21 +10,21 @@
       <el-form-item label="用户名" prop="username" label-position="right">
         <el-input 
           v-model="staffFormData.username"
-          placeholder="用户名"
+          placeholder="请输入用户名"
           style="display: block;"
         />
       </el-form-item>
       <el-form-item label="员工姓名" prop="name" label-position="right">
         <el-input 
           v-model="staffFormData.name"
-          placeholder="员工姓名"
+          placeholder="请输入员工姓名"
           style="display: block;"
         />
       </el-form-item>
       <el-form-item label="员工姓别" prop="gender" label-position="right">
         <el-select
           v-model="staffFormData.gender"
-          placeholder="选择性别"
+          placeholder="请选择性别"
           style="display: block;"
         >
           <el-option
@@ -58,7 +58,7 @@
       <el-form-item label="员工职位" prop="profession" label-position="right">
         <el-select
           v-model="staffFormData.profession"
-          placeholder="选择职位"
+          placeholder="请选择职位"
           style="display: block;"
         >
           <el-option
@@ -82,7 +82,7 @@
       <el-form-item label="员工部门" prop="depart" label-position="right">
         <el-select
           v-model="staffFormData.depart"
-          placeholder="选择部门"
+          placeholder="请选择部门"
           style="display: block;"
         >
           <el-option
@@ -209,7 +209,7 @@ const rules = reactive({
     { min: 2, max: 10, message: '姓名长度需在2-10', trigger: 'change'},
     { pattern: /^[\u4e00-\u9fa5]+$/,  message: '只能输入汉字', trigger: 'change' },
   ],
-  gender: [{ required: true, message: '请选择性别', trigger: 'blur' }],
+  gender: [{ required: true, message: '请选择性别', trigger: 'change' }],
   avatar: [
     { required: false, trigger: 'change' }
   ],

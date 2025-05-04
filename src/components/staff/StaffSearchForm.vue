@@ -9,14 +9,14 @@
       <el-form-item label="员工姓名" prop="name" label-position="right">
         <el-input 
           v-model="staffSearchFormData.name"
-          placeholder="员工姓名"
+          placeholder="请输入员工姓名"
           style="display: block;"
         />
       </el-form-item>
       <el-form-item label="员工姓别" prop="gender" label-position="right">
         <el-select
           v-model="staffSearchFormData.gender"
-          placeholder="选择性别"
+          placeholder="请选择性别"
           style="display: block;"
         >
           <el-option
@@ -27,7 +27,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="起始日期" prop="begin" label-position="right">
+      <el-form-item label="入职日期起始日期" prop="begin" label-position="right">
         <el-date-picker
           v-model="staffSearchFormData.begin"
           type="date"
@@ -37,7 +37,7 @@
           style="display: block;"
         />
       </el-form-item>
-      <el-form-item label="终止日期" prop="end" label-position="right">
+      <el-form-item label="入职日期终止日期" prop="end" label-position="right">
         <el-date-picker
           v-model="staffSearchFormData.end"
           type="date"
