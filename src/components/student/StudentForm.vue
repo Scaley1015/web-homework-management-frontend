@@ -14,9 +14,9 @@
           style="display: block;"
         />
       </el-form-item>
-      <el-form-item label="学员学号" prop="student_id" label-position="right">
+      <el-form-item label="学员学号" prop="studentId" label-position="right">
         <el-input 
-          v-model="studentFormData.student_id"
+          v-model="studentFormData.studentId"
           placeholder="学员学号"
           style="display: block;"
         />
@@ -35,9 +35,9 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="手机号码" prop="phone_number" label-position="right">
+      <el-form-item label="手机号码" prop="phoneNumber" label-position="right">
         <el-input 
-          v-model="studentFormData.phone_number"
+          v-model="studentFormData.phoneNumber"
           placeholder="手机号码"
           style="display: block;"
         />
@@ -56,14 +56,14 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="所属班级" prop="class" label-position="right">
+      <el-form-item label="所属班级" prop="className" label-position="right">
         <el-select
-          v-model="studentFormData.class"
+          v-model="studentFormData.className"
           placeholder="选择所属班级"
           style="display: block;"
         >
           <el-option
-            v-for="item in classOptions"
+            v-for="item in classNameOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -76,8 +76,6 @@
     
 <script setup>
 import { ref, reactive, defineExpose, defineProps, nextTick} from 'vue'
-import { Plus } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
 
 const props = defineProps({
   initialData: {
@@ -94,13 +92,13 @@ const initFormData = () => {
   Object.assign(studentFormData, {
     id: null,
     name: '',
-    student_id: '',
+    studentId: '',
     gender: '',
-    phone_number: '',
+    phoneNumber: '',
     level: null,
-    class: null,
-    punish_times: 0,
-    punish_points: 0,
+    className: null,
+    punishTimes: 0,
+    punishPoints: 0,
   })
 }
   
@@ -142,7 +140,7 @@ const levelOptions = ref([
   }
 ])
   
-const classOptions = ref([
+const classNameOptions = ref([
   {
     label: '班主任',
     value: 'head_teacher',
@@ -159,19 +157,19 @@ const rules = reactive({
     { min: 2, max: 10, message: '姓名长度需在2-10', trigger: 'change'},
     { pattern: /^[\da-zA-Z\u4e00-\u9fa5]+$/, message: '只能输入汉字、字母和数字', trigger: 'change' }, 
   ],
-  student_id: [
+  studentId: [
     { required: true, message: '请输入学号', trigger: 'blur' },
     { min: 10, max: 10, message: '学号长度为10', trigger: 'change'},
     { pattern: /^[a-zA-Z0-9]+$/,  message: '只能输入字母和数字', trigger: 'change' },
     // { validator: studentIdValidator, message: '当前学号已存在，请重新输入', trigger: 'blur'},
   ],
   gender: [{ required: true, message: '请选择性别', trigger: 'blur' }],
-  phone_number: [
+  phoneNumber: [
     { required: true, message: '请输入手机号码', trigger: 'blur' },
     { min: 11, max: 11, message: '手机号码非法', trigger: 'change'},
     { pattern: /^\d*$/,  message: '手机号码非法', trigger: 'change' },
   ],
-  class: [
+  className: [
     { required: true, message: '请选择所属班级', trigger: 'change' }
   ],
 })

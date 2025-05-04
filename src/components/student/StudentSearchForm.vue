@@ -13,9 +13,9 @@
           style="display: block;"
         />
       </el-form-item>
-      <el-form-item label="学员学号" prop="student_id" label-position="right">
+      <el-form-item label="学员学号" prop="studentId" label-position="right">
         <el-input 
-          v-model="studentSearchFormData.student_id"
+          v-model="studentSearchFormData.studentId"
           placeholder="学员学号"
           style="display: block;"
         />
@@ -34,14 +34,14 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="所属班级" prop="class" label-position="right">
+      <el-form-item label="所属班级" prop="className" label-position="right">
         <el-select
-          v-model="studentSearchFormData.class"
+          v-model="studentSearchFormData.className"
           placeholder="选择所属班级"
           style="display: block;"
         >
           <el-option
-            v-for="item in classOptions"
+            v-for="item in classNameOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -59,9 +59,9 @@ import { ref, reactive, defineExpose} from 'vue'
 const studentSearchFormRef = ref(null)
 const studentSearchFormData = reactive({
   name: null,
-  student_id: null,
+  studentId: null,
   level: null,
-  class: null,
+  className: null,
 })
   
 const levelOptions = ref([
@@ -91,7 +91,7 @@ const levelOptions = ref([
   }
 ])
 
-const classOptions = ref([
+const classNameOptions = ref([
   {
     label: '班主任',
     value: 'head_teacher',
@@ -102,7 +102,7 @@ const rules = reactive({
   name: [
     { pattern: /^[\da-zA-Z\u4e00-\u9fa5]+$/, message: '只能输入汉字、字母和数字', trigger: 'change' }, 
   ],
-  student_id: [
+  studentId: [
     { pattern: /^[a-zA-Z0-9]+$/,  message: '只能输入字母和数字', trigger: 'change' },
   ]
 })

@@ -19,27 +19,27 @@
     >
       <el-table-column fixed="left" type="selection" reserve-selection width="40" header-align="center" align="center"/>
       <el-table-column fixed="left" type="index" :index="(currentPage - 1) * pageSize + 1" label="序号" width="60" header-align="center" align="center" />
-      <el-table-column prop="name" label="姓名" width="100" header-align="center" align="center"/>
-      <el-table-column prop="student_id" label="学号" width="100" header-align="center" align="center"/>
-      <el-table-column prop="class" label="班级" width="100" header-align="center" align="center"/>
+      <el-table-column prop="name" label="姓名" width="80" header-align="center" align="center"/>
+      <el-table-column prop="studentId" label="学号" width="100" header-align="center" align="center"/>
+      <el-table-column prop="className" label="班级" width="140" header-align="center" align="center"/>
       <el-table-column prop="gender" label="性别" width="60" header-align="center" align="center">
         <template #default="{ row }">
           {{ genderMap[row.gender] || row.gender }}
         </template>
       </el-table-column>
-      <el-table-column prop="phone_number" label="手机号码" width="100" header-align="center" align="center"/>
-      <el-table-column prop="level" label="最高学历" width="100" header-align="center" align="center">
+      <el-table-column prop="phoneNumber" label="手机号码" width="105" header-align="center" align="center"/>
+      <el-table-column prop="level" label="最高学历" width="90" header-align="center" align="center">
         <template #default="{ row }">
           {{ levelMap[row.level] || row.level }}
         </template>
       </el-table-column>
-      <el-table-column prop="punish_times" label="违纪次数" width="100" header-align="center" align="center"/>
-      <el-table-column prop="punish_points" label="违纪扣分" width="100" header-align="center" align="center"/>
-      <el-table-column prop="time" label="最后操作时间" width="200" header-align="center" align="center"/>
-      <el-table-column fixed="right" label="操作" min-width="150" header-align="center" align="center">
+      <el-table-column prop="punishTimes" label="违纪次数" width="90" header-align="center" align="center"/>
+      <el-table-column prop="punishPoints" label="违纪扣分" width="90" header-align="center" align="center"/>
+      <el-table-column prop="time" label="最后操作时间" width="180" header-align="center" align="center"/>
+      <el-table-column fixed="right" label="操作" min-width="200" header-align="center" align="center">
         <template #default="scope">
           <el-button type="primary" size="small" plain @click="handleChangeStudent(scope.row)">编辑</el-button>
-          <el-button color="#FFFF00" type="primary" size="small" plain @click="handlePunishStudent(scope.row)">违纪</el-button>
+          <el-button color="#FFAA33" type="primary" size="small" plain @click="handlePunishStudent(scope.row)">违纪</el-button>
           <el-button color="#f00" type="primary" size="small" plain @click="handleDeleteStudent(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>
@@ -61,7 +61,6 @@
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { defineComponent, ref, h } from 'vue'
-import defaultAvatar from '@/assets/logo.png'
 import StudentForm from '@/components/student/StudentForm.vue'
 import StudentSearchForm from '@/components/student/StudentSearchForm.vue'
 import studentApi from '@/api/student.js'
@@ -86,11 +85,11 @@ const searchStudentData = async (formData) => {
     
     const filteredStudent = originalStudentArray.filter(student => {
       const nameMatch = formData.name ? student.name.toLowerCase().includes(formData.name.toLowerCase()) : true;
-      const studentIdMatch = formData.student_id ? student.student_id.toLowerCase().includes(formData.student_id.toLowerCase()) : true;
-      const classMatch = formData.class ? student.class === formData.class : true;
+      const studentIdMatch = formData.studentId ? student.studentId.toLowerCase().includes(formData.studentId.toLowerCase()) : true;
+      const classNameMatch = formData.className ? student.className === formData.className : true;
       const levelMatch = formData.level ? student.level === formData.level : true;
         
-      return nameMatch && studentIdMatch && classMatch && levelMatch;
+      return nameMatch && studentIdMatch && classNameMatch && levelMatch;
     });
     studentData.value = filteredStudent;
     console.log('筛选成功，结果:', studentData.value);
@@ -244,9 +243,13 @@ const handlePunishStudent = (rowData) => {
       return true
     }
   })
-  .then(({value}) => {
+  .then( async ({value}) => {
     try {
-      await studentApi.punishStudent(rowData.id, value)
+      const newItem = rowData;
+      newItem.punishTimes = newItem.punishTimes + 1
+      newItem.punishPoints = Number(newItem.punishPoints) + Number(value),
+
+      await studentApi.updateStudent(rowData.id, newItem)
   
       ElMessage.success('学员违纪处理成功')
       loadStudentData()
