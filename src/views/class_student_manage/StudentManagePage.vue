@@ -243,7 +243,7 @@ const handlePunishStudent = (rowData) => {
       return true
     }
   })
-  .then( async ({value}) => {
+  .then(async ({value}) => {
     try {
       const newItem = rowData;
       newItem.punishTimes = newItem.punishTimes + 1
@@ -418,7 +418,7 @@ const loadStudentData = async () => {
     return studentData.value
   }
   catch (error) {
-    ElMessage.error('获取员工数据失败: ' + (error.response?.data?.message || error.message))
+    ElMessage.error('获取学员数据失败: ' + (error.response?.data?.message || error.message))
   } 
   finally {
     loading.value = false
