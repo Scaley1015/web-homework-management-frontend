@@ -38,11 +38,12 @@
       <el-form-item label="员工头像" prop="avatar" label-position="right">
         <el-upload
           class="avatar-uploader"
-          action="#"
           :show-file-list="false"
           :auto-upload="false"
-          :on-change="handleAvatarChange"
           :before-upload="beforeAvatarUpload"
+          :limit="1"
+          :on-exceed="handleAvatarExceed"
+          :on-change="handleAvatarChange"
           accept=".jpg,.jpeg,.png"
           style="height: 90px; width: 90px;"
         >
@@ -98,9 +99,11 @@
 </template>
   
 <script setup>
-import { ref, reactive, defineExpose, defineProps, nextTick} from 'vue'
+import { ref, reactive, defineExpose, defineProps, nextTick, onMounted} from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
+import departmentApi from '@/api/department.js'
+import staffApi from '@/api/staff.js'
 
 const props = defineProps({
   initialData: {
@@ -124,19 +127,22 @@ const beforeAvatarUpload = (file) => {
   return true
 }
 
-const handleAvatarChange = (file) => {
-  const isImage = ['image/jpeg', 'image/png'].includes(file.raw.type)
-  const isLt2M = file.raw.size / 1024 / 1024 < 2
+const handleAvatarChange = async (file) => {
+  try {
+    const response = await staffApi.uploadAvatar(file.raw);
+    staffFormData.value.avatar = response.url;
+    ElMessage.success('头像上传成功');
+  } catch (error) {
+    ElMessage.error(error.message);
+  }
+};
 
-  if (!isImage) {
-    ElMessage.error('只能上传 JPG/JPEG/PNG 格式的图片!')
-    return false
-  }
-  if (!isLt2M) {
-    ElMessage.error('图片大小不能超过 2MB!')
-    return false
-  }
-}
+const handleAvatarExceed = (files, fileList) => {
+  fileList.splice(0, fileList.length);
+  fileList.push(files[0]);
+  
+  ElMessage.warning('只能上传一个头像，新文件将替换当前文件');
+};
 
 // 然后定义数据和规则
 const staffFormRef = ref(null)
@@ -186,30 +192,47 @@ const professionOptions = ref([
   }
 ])
 
-const departOptions = ref([
-{
-    label: '班主任',
-    value: 'head_teacher',
-  }
-])
+const departOptions = ref([])
+const allStaff = ref([])
 
-// const usernameValidator= (rule, value, callback) => {
-  
-// }
+const fetchDepartOptions = async () => {
+  try {
+    const departments = await departmentApi.getAllDepartment();
+    
+    const departOptions = departments.map(dept => ({
+      label: dept.name, 
+      value: dept.name,
+    }));
+    
+    return departOptions;
+  } catch (error) {
+    console.error('获取部门选项失败:', error);
+    return [];
+  }
+}
+
+const usernameValidator= (rule, value, callback) => {
+  const exists = allStaff.value.some(staff => staff.username === value);
+  if (exists) {
+    callback(new Error('当前用户名已存在，请重新输入'));
+  } else {
+    callback();
+  }
+}
 
 const rules = reactive({
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
     { min: 2, max: 20, message: '用户名长度需在2-20', trigger: 'change'},
     { pattern: /^[a-zA-Z0-9]+$/, message: '只能输入字母和数字', trigger: 'change' },
-    // { validator: usernameValidator, message: '当前用户名已存在，请重新输入', trigger: 'blur'},
+    { validator: usernameValidator, trigger: 'blur'},
   ],
   name: [
     { required: true, message: '请输入员工姓名', trigger: 'blur' },
     { min: 2, max: 10, message: '姓名长度需在2-10', trigger: 'change'},
     { pattern: /^[\u4e00-\u9fa5]+$/,  message: '只能输入汉字', trigger: 'change' },
   ],
-  gender: [{ required: true, message: '请选择性别', trigger: 'change' }],
+  gender: [{ required: true, message: '请选择性别', trigger: 'blur' }],
   avatar: [
     { required: false, trigger: 'change' }
   ],
@@ -235,6 +258,11 @@ defineExpose({
     return mStaffFormData
   },
   resetStaffForm: () => staffFormRef.value?.resetFields()
+})
+
+onMounted(async () => {
+  departOptions.value = await fetchDepartOptions()
+  allStaff.value = await staffApi.getAllStaff()
 })
 </script>
   

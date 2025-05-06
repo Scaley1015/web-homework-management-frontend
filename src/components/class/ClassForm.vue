@@ -60,7 +60,9 @@
 </template>
   
 <script setup>
-import { ref, reactive, defineExpose, defineProps, nextTick} from 'vue'
+import { ref, reactive, defineExpose, defineProps, nextTick, onMounted} from 'vue'
+import staffApi from '@/api/staff.js'
+import classApi from '@/api/class_name.js'
 
 const props = defineProps({
   initialData: {
@@ -84,23 +86,40 @@ const initFormData = () => {
   })
 }
 
-const headTeacherOptions = ref([
-  {
-    label: '班主任',
-    value: 'head_teacher',
-  }
-])
+const headTeacherOptions = ref([])
+const allClass = ref([])
 
-// const nameValidator= (rule, value, callback) => {
-  
-// }
+const fetchHeadTeacherOptions = async () => {
+  try {
+    const staffs = await staffApi.getAllStaff();
+    
+    const headTeacherOptions = staffs.map(hete => ({
+      label: hete.name, 
+      value: hete.name,
+    }));
+    
+    return headTeacherOptions;
+  } catch (error) {
+    console.error('获取员工选项失败:', error);
+    return [];
+  }
+}
+
+const nameValidator= (rule, value, callback) => {
+  const exists = allClass.value.some(classes => classes.name === value);
+  if (exists) {
+    callback(new Error('当前班级名称已存在，请重新输入'));
+  } else {
+    callback();
+  }
+}
 
 const rules = reactive({
   name: [
     { required: true, message: '请输入班级名称', trigger: 'blur' },
     { min: 4, max: 30, message: '班级名称长度需在4-30', trigger: 'change'},
     { pattern: /^[\da-zA-Z\u4e00-\u9fa5]+$/, message: '只能输入汉字、字母和数字', trigger: 'change' },
-    // { validator: nameValidator, message: '当前班级名称已存在，请重新输入', trigger: 'blur'},
+    { validator: nameValidator, trigger: 'blur'},
   ],
   location: [
     { min: 1, max: 20, message: '班级教室长度需在1-20', trigger: 'change'},
@@ -115,7 +134,7 @@ const rules = reactive({
     { type: 'date', trigger: 'change' }
   ],
   headTeacher: [
-    { required: true, message: '请选择班主任', trigger: 'change' }
+    { required: true, message: '请选择班主任', trigger: 'blur' }
   ]
 })
 
@@ -138,6 +157,11 @@ defineExpose({
     return mClassFormData
   },
   resetClassForm: () => classFormRef.value?.resetFields()
+})
+
+onMounted(async () => {
+  headTeacherOptions.value = await fetchHeadTeacherOptions()
+  allClass.value = await classApi.getAllClass()
 })
 </script>
   

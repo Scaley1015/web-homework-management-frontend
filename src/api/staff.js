@@ -53,5 +53,37 @@ export default {
   async getStaffById(id) {
     const response = await axios.get(`${API_URL}/${id}`);
     return response.data;
+  },
+
+  async uploadAvatar(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+      const response = await axios.post(`${API_URL}/avatar/upload`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        },
+        timeout: 15000
+      });
+      return response.data;
+    } catch (error) {
+      console.error('头像上传失败:', error);
+      throw new Error(error.response?.data?.message || '头像上传失败');
+    }
+  },
+  
+  async deleteAvatar(avatarUrl) {
+    try {
+      const response = await axios.post(`${API_URL}/avatar/delete`, { avatarUrl }, {
+        headers: {
+          
+        }
+      });
+      return response.data;
+    } catch (error) {
+      console.error('头像删除失败:', error);
+      throw new Error(error.response?.data?.message || '头像删除失败');
+    }
   }
 }

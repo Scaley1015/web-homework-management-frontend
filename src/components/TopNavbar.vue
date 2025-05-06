@@ -13,7 +13,10 @@
       <el-dropdown class="user-dropdown" trigger="hover" @command="handleCommand">
         <div class="user-info">
           <el-avatar :size="32" :src="userAvatar" />
-          <span class="user-name">{{ userName }}</span>
+          <span class="user-name" v-if="authStore.isAuthenticated">
+            {{ authStore.username }}
+          </span>
+          <span class="user-name" v-else>{{ userName }}</span>
           <el-icon><arrow-down /></el-icon>
         </div>
         <template #dropdown>
@@ -46,7 +49,9 @@ import {
   SwitchButton,
   ArrowDown
 } from '@element-plus/icons-vue'
+import { useAuthStore } from '@/stores/auth'
 
+const authStore = useAuthStore()
 const route = useRoute()
 
 // 用户信息（从后端获取）
@@ -77,7 +82,6 @@ const handleCommand = (command) => {
       openChangePasswordDialog()
       break
     case 'logout':
-      // 执行退出登录
       logout()
       break
   }
@@ -89,9 +93,8 @@ const openChangePasswordDialog = () => {
 }
 
 const logout = () => {
-  // 这里实现退出登录逻辑
+  authStore.logout()
   console.log('执行退出登录')
-  // 通常包括清除 token、跳转到登录页等
 }
 </script>
   

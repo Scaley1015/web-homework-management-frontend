@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import LoginPage from './views/login/LoginPage.vue'
 import HomePage from './views/HomePage.vue'
 import ClassManagePage from './views/class_student_manage/ClassManagePage.vue'
 import StudentManagePage from './views/class_student_manage/StudentManagePage.vue'
@@ -10,7 +12,14 @@ const routes = [
   {
     path: '/',
     name: 'home',
-    component: HomePage
+    component: HomePage,
+    // meta: { requiresAuth: true } // 需要认证
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: LoginPage,
+    meta: { guestOnly: true }
   },
   {
     path: '/class-student/class',
@@ -42,6 +51,22 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes
+})
+
+router.beforeEach(async (to, from, next) => {
+  const authStore = useAuthStore()
+  
+  // 需要认证但未登录
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    next('/login')
+  } 
+  // 已登录但访问guestOnly页面
+  else if (to.meta.guestOnly && authStore.isAuthenticated) {
+    next('/')
+  } 
+  else {
+    next()
+  }
 })
 
 export default router

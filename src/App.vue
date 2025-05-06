@@ -1,14 +1,14 @@
 <template>
-  <div class="app-container">
+  <div class="app-container"  v-if="!$route.meta.guestOnly">
     <!--  侧边栏  -->
-    <div class="sidebar">
+    <div class="sidebar" v-if="authStore.isAuthenticated">
       <Sidebar />
     </div>
 
     <!--  右侧主内容区  -->
     <div class="main-container">
       <!--  顶部导航栏  -->
-      <div class="top-navbar">
+      <div class="top-navbar" v-if="authStore.isAuthenticated">
         <TopNavbar />
       </div>
       
@@ -18,11 +18,16 @@
       </div>
     </div>
   </div>
+  
+  <router-view v-else />
 </template>
 
 <script setup>
 import Sidebar from './components/TheSidebar.vue'
 import TopNavbar from './components/TopNavbar.vue'
+import { useAuthStore } from '@/stores/auth'
+
+const authStore = useAuthStore()
 </script>
 
 <style scoped>

@@ -53,7 +53,8 @@
 </template>
       
 <script setup>
-import { ref, reactive, defineExpose} from 'vue'
+import { ref, reactive, defineExpose, onMounted} from 'vue'
+import classApi from '@/api/class_name.js'
   
 // 然后定义数据和规则
 const studentSearchFormRef = ref(null)
@@ -91,12 +92,23 @@ const levelOptions = ref([
   }
 ])
 
-const classNameOptions = ref([
-  {
-    label: '班主任',
-    value: 'head_teacher',
+const classNameOptions = ref([])
+
+const fetchClassNameOptions = async () => {
+  try {
+    const classes = await classApi.getAllClass();
+    
+    const classNameOptions = classes.map(clna => ({
+      label: clna.name, 
+      value: clna.name,
+    }));
+    
+    return classNameOptions;
+  } catch (error) {
+    console.error('获取班级选项失败:', error);
+    return [];
   }
-])
+}
     
 const rules = reactive({
   name: [
@@ -111,6 +123,10 @@ defineExpose({
   validate: () => studentSearchFormRef.value?.validate(),
   getStudentSearchFormData: () => ({ ...studentSearchFormData }),
   resetStudentSearchForm: () => studentSearchFormRef.value?.resetFields()
+})
+
+onMounted(async () => {
+  classNameOptions.value = await fetchClassNameOptions();
 })
 </script>
   

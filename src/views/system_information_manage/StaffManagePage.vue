@@ -24,7 +24,7 @@
           <el-avatar v-if="row" :size="35" :src="row.avatar || defaultAvatar">
             {{ row.name?.charAt(0) || '' }}
           </el-avatar>
-      </template>
+        </template>
       </el-table-column>
       <el-table-column prop="name" label="姓名" width="100" header-align="center" align="center"/>
       <el-table-column prop="gender" label="性别" width="60" header-align="center" align="center">
@@ -63,7 +63,7 @@
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { defineComponent, ref, h } from 'vue'
-import defaultAvatar from '@/assets/logo.png'
+import defaultAvatar from '@/assets/people.png'
 import StaffForm from '@/components/staff/StaffForm.vue'
 import StaffSearchForm from '@/components/staff/StaffSearchForm.vue'
 import staffApi from '@/api/staff.js'
@@ -340,7 +340,8 @@ const handleCreateStaff = () => {
 
           await staffFormDataRef.value.validate()
           const formData = staffFormDataRef.value.getStaffFormData()
-          console.log(`xinzeng${formData}`)
+          console.log(`新增${formData}`)
+
           await staffApi.createStaff(formData)
 
           ElMessage.success('新增员工成功')
@@ -386,7 +387,7 @@ const loadStaffData = async () => {
     staffData.value = (response.data || response).sort((a, b) => {
       return new Date(b.time) - new Date(a.time)
     })
-
+    console.log('获取员工数据:', staffData)
     return staffData.value
   }
   catch (error) {

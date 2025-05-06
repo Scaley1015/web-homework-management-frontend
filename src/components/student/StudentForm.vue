@@ -75,7 +75,9 @@
 </template>
     
 <script setup>
-import { ref, reactive, defineExpose, defineProps, nextTick} from 'vue'
+import { ref, reactive, defineExpose, defineProps, nextTick, onMounted} from 'vue'
+import classApi from '@/api/class_name.js'
+import studentApi from '@/api/student.js'
 
 const props = defineProps({
   initialData: {
@@ -140,20 +142,42 @@ const levelOptions = ref([
   }
 ])
   
-const classNameOptions = ref([
-  {
-    label: '班主任',
-    value: 'head_teacher',
-  }
-])
-  
-// const studentIdValidator= (rule, value, callback) => {
-  
-// }
+const classNameOptions = ref([])
+const allStudent = ref([])
 
-// const phoneNumberValidator= (rule, value, callback) => {
+const fetchClassNameOptions = async () => {
+  try {
+    const classes = await classApi.getAllClass();
+    
+    const classNameOptions = classes.map(clna => ({
+      label: clna.name, 
+      value: clna.name,
+    }));
+    
+    return classNameOptions;
+  } catch (error) {
+    console.error('获取班级选项失败:', error);
+    return [];
+  }
+}
   
-// }
+const studentIdValidator= (rule, value, callback) => {
+  const exists = allStudent.value.some(student => student.studentId === value);
+  if (exists) {
+    callback(new Error('当前学号已存在，请重新输入'));
+  } else {
+    callback();
+  }
+}
+
+const phoneNumberValidator= (rule, value, callback) => {
+  const exists = allStudent.value.some(student => student.phoneNumber === value);
+  if (exists) {
+    callback(new Error('当前手机号码已存在，请重新输入'));
+  } else {
+    callback();
+  }
+}
 
 const rules = reactive({
   name: [
@@ -165,17 +189,17 @@ const rules = reactive({
     { required: true, message: '请输入学号', trigger: 'blur' },
     { min: 10, max: 10, message: '学号长度为10', trigger: 'change'},
     { pattern: /^[a-zA-Z0-9]+$/,  message: '只能输入字母和数字', trigger: 'change' },
-    // { validator: studentIdValidator, message: '当前学号已存在，请重新输入', trigger: 'blur'},
+    { validator: studentIdValidator, trigger: 'blur'},
   ],
-  gender: [{ required: true, message: '请选择性别', trigger: 'change' }],
+  gender: [{ required: true, message: '请选择性别', trigger: 'blur' }],
   phoneNumber: [
     { required: true, message: '请输入手机号码', trigger: 'blur' },
     { min: 11, max: 11, message: '手机号码非法', trigger: 'change'},
     { pattern: /^\d*$/,  message: '手机号码非法', trigger: 'change' },
-    // { validator: phoneNumberValidator, message: '当前手机号码已存在，请重新输入', trigger: 'blur'},
+    { validator: phoneNumberValidator, trigger: 'blur'},
   ],
   className: [
-    { required: true, message: '请选择所属班级', trigger: 'change' }
+    { required: true, message: '请选择所属班级', trigger: 'blur' }
   ],
 })
 
@@ -198,6 +222,11 @@ defineExpose({
     return mStudentFormData
   },
   resetStudentForm: () => studentFormRef.value?.resetFields()
+})
+
+onMounted(async () => {
+  classNameOptions.value = await fetchClassNameOptions()
+  allStudent.value = await studentApi.getAllStudent()
 })
 </script>
     
