@@ -1,12 +1,11 @@
 <template>
-    <div>
-        <!-- 页面内容 -->
-    </div>
+  <div v-if="auth.isAuthenticated">
+    欢迎, {{ auth.username }}!
+  </div>
 </template>
   
-<script>
-export default {
-    name: 'HomePage'
-}
+<script setup>
+import { useAuthStore } from '@/stores/auth.js'
+const auth = useAuthStore()
 </script>
   

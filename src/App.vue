@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container"  v-if="!$route.meta.guestOnly">
+  <div class="app-container" v-if="!$route.meta.guestOnly">
     <!--  侧边栏  -->
     <div class="sidebar" v-if="authStore.isAuthenticated">
       <Sidebar />

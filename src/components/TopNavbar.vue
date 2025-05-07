@@ -12,7 +12,8 @@
     <div class="navbar-right">
       <el-dropdown class="user-dropdown" trigger="hover" @command="handleCommand">
         <div class="user-info">
-          <el-avatar :size="32" :src="userAvatar" />
+          <el-avatar :size="32" :src="authStore.avatar" v-if="authStore.isAuthenticated"/>
+          <el-avatar :size="32" :src="userAvatar" v-else/>
           <span class="user-name" v-if="authStore.isAuthenticated">
             {{ authStore.username }}
           </span>
@@ -42,7 +43,7 @@
   
 <script setup>
 import { ref, computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   User,
   Edit,
@@ -53,8 +54,8 @@ import { useAuthStore } from '@/stores/auth'
 
 const authStore = useAuthStore()
 const route = useRoute()
+const router = useRouter()
 
-// 用户信息（从后端获取）
 const userName = ref('管理员')
 const userAvatar = ref('https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png')
 
@@ -71,15 +72,12 @@ const currentRouteTitle = computed(() => {
   return routeTitles[route.path] || '未知页面'
 })
 
-// 处理下拉菜单命令
 const handleCommand = (command) => {
   switch (command) {
     case 'profile':
-      // 跳转到个人资料页
       break
     case 'changePassword':
-      // 打开修改密码对话框
-      openChangePasswordDialog()
+      openChangePasswordPage()
       break
     case 'logout':
       logout()
@@ -87,9 +85,9 @@ const handleCommand = (command) => {
   }
 }
   
-const openChangePasswordDialog = () => {
-  // 这里实现打开修改密码对话框的逻辑
-  console.log('打开修改密码对话框')
+const openChangePasswordPage = () => {
+  router.push('/change-password')
+  console.log('打开修改密码界面')
 }
 
 const logout = () => {
