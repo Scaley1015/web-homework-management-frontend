@@ -213,7 +213,7 @@ const fetchDepartOptions = async () => {
 
 const usernameValidator= (rule, value, callback) => {
   const exists = allStaff.value.some(staff => staff.username === value);
-  if (exists) {
+  if (props.initialData.username != value && exists) {
     callback(new Error('当前用户名已存在，请重新输入'));
   } else {
     callback();

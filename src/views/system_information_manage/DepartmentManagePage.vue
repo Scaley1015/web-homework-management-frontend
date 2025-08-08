@@ -43,8 +43,23 @@ const handleChangeDepart = (rowData) => {
   ElMessageBox.prompt('请输入部门名称', '编辑部门', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
-    inputPattern: /^.{2,10}$/,
-    inputErrorMessage: '请输入2-10个字符'
+    inputValidator: (value) => {
+      try {
+        if (!value) {
+          return '输入不能为空'
+        }
+        if (value.length < 2 || value.length > 10) {
+          return '请输入2-10个字符'
+        }
+        const exists = allDepartment.value.some(department => department.name === value);
+        if (exists) {
+          return '该部门已存在，请重新输入'
+        }
+        return true
+      } catch {
+        return false
+      }
+    }
   })
   .then(async ({value}) => {
     try {

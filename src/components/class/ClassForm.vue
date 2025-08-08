@@ -107,7 +107,7 @@ const fetchHeadTeacherOptions = async () => {
 
 const nameValidator= (rule, value, callback) => {
   const exists = allClass.value.some(classes => classes.name === value);
-  if (exists) {
+  if (props.initialData.name != value && exists) {
     callback(new Error('当前班级名称已存在，请重新输入'));
   } else {
     callback();

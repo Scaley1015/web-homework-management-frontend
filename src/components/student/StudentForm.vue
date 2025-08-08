@@ -163,7 +163,7 @@ const fetchClassNameOptions = async () => {
   
 const studentIdValidator= (rule, value, callback) => {
   const exists = allStudent.value.some(student => student.studentId === value);
-  if (exists) {
+  if (props.initialData.studentId != value && exists) {
     callback(new Error('当前学号已存在，请重新输入'));
   } else {
     callback();
@@ -172,7 +172,9 @@ const studentIdValidator= (rule, value, callback) => {
 
 const phoneNumberValidator= (rule, value, callback) => {
   const exists = allStudent.value.some(student => student.phoneNumber === value);
-  if (exists) {
+  console.log("11111", props.initialData.phoneNumber);
+  
+  if (props.initialData.phoneNumber != value && exists) {
     callback(new Error('当前手机号码已存在，请重新输入'));
   } else {
     callback();
